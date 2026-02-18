@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>إلى أميرتي ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            background: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            touch-action: manipulation; /* يمنع الزوم المزعج عند اللمس */
+        }
+
+        /* زر البداية المحسن للجوال */
+        #start-btn {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, #ff2d75, #b9003a);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 30px #ff2d75;
+            animation: pulse 1.5s infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 60px;
+            z-index: 100;
+            -webkit-tap-highlight-color: transparent; /* يزيل اللون الأزرق عند اللمس */
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* حاوية النصوص - محسنة للجوال */
+        #message-container {
+            position: absolute;
+            text-align: center;
+            z-index: 10;
+            width: 85%;
+            pointer-events: none;
+        }
+
+        .line {
+            font-size: 1.8rem; /* حجم أصغر ليناسب الجوال */
+            font-weight: bold;
+            margin-bottom: 20px;
+            opacity: 0;
+            text-shadow: 0 0 15px rgba(255, 45, 117, 0.9);
+            background: linear-gradient(to bottom, #ffffff, #ffb6c1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transform: translateY(15px);
+            transition: all 1.2s ease-out;
+        }
+
+        .line.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+    <div id="start-btn">❤️</div>
+
+    <div id="message-container">
+        <div class="line">اليوم ليس مجرد يوم ميلادك..</div>
+        <div class="line">بل هو ذكرى ميلاد سعادتي..</div>
+        <div class="line">كل عام وأنتِ بقلبي يا أميرتي..</div>
+        <div class="line">أحبكِ جداً ❤️</div>
+    </div>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <script>
+        const btn = document.getElementById('start-btn');
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // تعديل حجم الكانفاس للجوال بدقة
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let hearts = [];
+
+        // دعم اللمس للجوال
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); 
+            triggerStart();
+        });
+        btn.addEventListener('click', triggerStart);
+
+        function triggerStart() {
+            if (btn.style.display === 'none') return;
+            btn.style.opacity = '0';
+            setTimeout(() => btn.style.display = 'none', 500);
+            startAnimation();
+            showMessages();
+        }
+
+        function showMessages() {
+            const lines = document.querySelectorAll('.line');
+            lines.forEach((line, index) => {
+                setTimeout(() => {
+                    line.classList.add('show');
+                }, index * 2500);
+            });
+        }
+
+        class Heart {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 50;
+                this.size = Math.random() * 12 + 8; // حجم القلوب مناسب للجوال
+                this.speed = Math.random() * 2 + 1;
+                this.opacity = Math.random() * 0.6 + 0.4;
+                this.color = `hsl(${Math.random() * 30 + 330}, 100%, 75%)`;
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                const x = this.x; const y = this.y; const s = this.size;
+                ctx.moveTo(x, y);
+                ctx.bezierCurveTo(x, y - s/2, x - s, y - s/2, x - s, y);
+                ctx.bezierCurveTo(x - s, y + s/1.5, x, y + s * 1.5, x, y + s * 1.5);
+                ctx.bezierCurveTo(x, y + s * 1.5, x + s, y + s/1.5, x + s, y);
+                ctx.bezierCurveTo(x + s, y - s/2, x, y - s/2, x, y);
+                ctx.fill();
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.x += Math.sin(this.y / 40) * 0.5;
+            }
+        }
+
+        function startAnimation() {
+            render();
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (hearts.length < 50) hearts.push(new Heart());
+            
+            for (let i = 0; i < hearts.length; i++) {
+                hearts[i].update();
+                hearts[i].draw();
+                if (hearts[i].y < -50) {
+                    hearts.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(render);
+        }
+    </script>
+</body>
+</html>
